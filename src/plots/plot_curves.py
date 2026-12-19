@@ -22,7 +22,7 @@ BLUE, ORANGE = "#2a78d6", "#eb6834"
 CURVES = [  # (label, run prefix, colour, line style)
     ("U-Net, ImageNet", "abl_unet_base", BLUE, "-"),
     ("U-Net, no pretraining", "abl_unet_scratch", BLUE, "--"),
-    ("U-Net R50, SSL4EO-S1", "abl_unet_ssl4eo", BLUE, ":"),
+    ("U-Net R50, SSL4EO-S12", "abl_unet_ssl4eo", BLUE, ":"),
     ("SegFormer, ImageNet", "abl_seg_base", ORANGE, "-"),
     ("SegFormer, no pretraining", "abl_seg_scratch", ORANGE, "--"),
 ]

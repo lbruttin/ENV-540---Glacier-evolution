@@ -1,6 +1,6 @@
 """Class proportions per glacier and in the training crops (report figure, Data).
 
-Stacked bars of rock / glacier / ocean (share of annotated pixels, NA excluded) for
+Stacked bars of rock / glacier / ocean (share of valid pixels, NA excluded) for
 each training glacier, the training images pooled, the crops actually seen by the
 network (random vs. mixed sampling, simulated without augmentation), the validation
 glacier and the test glaciers (after their first year, as evaluated).
@@ -60,7 +60,7 @@ def main():
         bars.append((g, "train", label_counts(train[train.glacier == g])))
     bars.append(("all", "train", sum(b[2] for b in bars)))
     random_crops = crop_counts(train, "random", args.epochs)  # reported in the caption
-    print(f"random crops: rock {100 * random_crops[1] / random_crops[1:].sum():.1f}% of annotated")
+    print(f"random crops: rock {100 * random_crops[1] / random_crops[1:].sum():.1f}% of valid pixels")
     bars.append(("mixed\ncrops", "crops", crop_counts(train, "mixed", args.epochs)))
     bars.append(("Jorum", "val", label_counts(val)))
     for g in ("COL", "Mapple"):
@@ -103,7 +103,7 @@ def main():
     ax.set_xticks(xs, [b[0] for b in bars], fontsize=5, color=INK, linespacing=0.9)
     ax.set_ylim(0, 100)
     ax.set_xlim(xs.min() - 0.6, xs.max() + 0.6)
-    ax.set_ylabel("share of annotated pixels (%)", color=INK2)
+    ax.set_ylabel("share of valid pixels (%)", color=INK2)
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(length=0, colors=INK2)
     # level 2: split, with a bracket

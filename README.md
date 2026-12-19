@@ -188,7 +188,7 @@ python src/temporal_rock.py summary abl_unet_base abl_seg_base abl_seg_mixed abl
 
 # glacier area over time and error per sensor (task 4)
 python src/area_evolution.py abl_seg_mixed abl_seg_firstyear_mixed \
-    abl_seg_firstyear_mixed:fy_map --tag=report
+    abl_seg_firstyear_mixed:temporal abl_seg_firstyear_mixed:fy_map --tag=report
 
 # metrics tables (train/val/test, precision/recall/F1/OA/AA/kappa, R→G) and computational cost
 python src/benchmark.py abl_unet_base_s0 abl_seg_base_s0
@@ -215,7 +215,7 @@ python src/plots/plot_area_fits.py
 | Fig. 5: example predictions | `plots/plot_predictions.py` | `outputs/predictions/predictions.png` |
 | Table 2: cross-validation | `optimisation.py`, `plots/visualise_loocv.py` | `runs/logo_cv/` |
 | Fig. 6, Table 3: area trends | `plots/plot_area_fits.py` | `outputs/area_evolution/area_fits.{png,csv}` |
-| Sec. 5.2: area error per sensor | `area_evolution.py` | `outputs/area_evolution/errors_report.csv` |
+| Table 4: area error per sensor | `area_evolution.py` | `outputs/area_evolution/errors_report.csv` |
 
 ## Tests
 
