@@ -3,8 +3,8 @@
 Validation glacier (Jorum), 15 epochs, random crops, same settings for every run.
 Runs with several seeds show the mean (line) and the min-max range (shading); the
 others are single runs. Pretraining: ImageNet (solid), none (dashed), Sentinel-1
-SSL4EO-S12 (dotted, U-Net with a ResNet50 encoder). Panel (a) also shows the
-training loss (thin, faded): mean over the augmented training crops of each epoch.
+SSL4EO-S12 (dotted, U-Net with a ResNet50 encoder). The training loss is the mean
+over the augmented training crops of each epoch.
 
     .venv/bin/python src/plots/plot_curves.py
 Writes outputs/curves/validation_curves.png.
@@ -27,7 +27,8 @@ CURVES = [  # (label, run prefix, colour, line style)
     ("SegFormer, ImageNet", "abl_seg_base", ORANGE, "-"),
     ("SegFormer, no pretraining", "abl_seg_scratch", ORANGE, "--"),
 ]
-PANELS = [("val_loss", "(a) Loss (thick: validation, thin: training)"), ("val_glacier_iou", "(b) Validation glacier IoU")]
+PANELS = [("train_loss", "(a) Training loss"), ("val_loss", "(b) Validation loss"),
+          ("val_glacier_iou", "(c) Validation glacier IoU")]
 
 
 def histories(prefix):
@@ -37,7 +38,7 @@ def histories(prefix):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.size": 6.5})  # drawn at print size
-    fig, axes = plt.subplots(2, 1, figsize=(3.4, 3.9), sharex=True, constrained_layout=True)  # one column of the report
+    fig, axes = plt.subplots(3, 1, figsize=(3.4, 4.3), sharex=True, constrained_layout=True)  # one column of the report
     fig.patch.set_facecolor(SURF)
     for label, prefix, color, ls in CURVES:
         hs = histories(prefix)
@@ -52,8 +53,6 @@ def main():
                     label=label)
             if n > 1:
                 ax.fill_between(ep, v.min(0), v.max(0), color=color, alpha=0.15, lw=0)
-        tr = np.array([[e["train_loss"] for e in h] for h in hs])
-        axes[0].plot(np.arange(1, tr.shape[1] + 1), tr.mean(0), color=color, ls=ls, lw=0.7, alpha=0.5)
         last = np.mean([h[-1]["val_glacier_iou"] for h in hs])
         print(f"{label:32s} seeds={n} final val IoU {last:.3f}")
     for ax, (key, title) in zip(axes, PANELS):
@@ -67,6 +66,10 @@ def main():
             ax.spines[s].set_visible(False)
         ax.tick_params(colors=INK2, length=2)
         ax.set_xticks([1, 5, 10, 15])
+    lo = min(axes[0].get_ylim()[0], axes[1].get_ylim()[0])
+    hi = max(axes[0].get_ylim()[1], axes[1].get_ylim()[1])
+    for ax in axes[:2]:  # same scale for training and validation loss
+        ax.set_ylim(lo, hi)
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="outside upper center", ncol=2, frameon=False, fontsize=5.5, labelcolor=INK2, handlelength=2.4, columnspacing=1.0, handletextpad=0.5)
     fig.savefig(OUT / "validation_curves.png", dpi=250, facecolor=SURF)
