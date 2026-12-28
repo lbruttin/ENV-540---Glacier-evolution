@@ -1,9 +1,10 @@
-"""Validation curves of the architectures and pretraining options (report figure).
+"""Training and validation curves of the architectures and pretraining options (report figure).
 
 Validation glacier (Jorum), 15 epochs, random crops, same settings for every run.
 Runs with several seeds show the mean (line) and the min-max range (shading); the
 others are single runs. Pretraining: ImageNet (solid), none (dashed), Sentinel-1
-SSL4EO-S12 (dotted, U-Net with a ResNet50 encoder).
+SSL4EO-S12 (dotted, U-Net with a ResNet50 encoder). Panel (a) also shows the
+training loss (thin, faded): mean over the augmented training crops of each epoch.
 
     .venv/bin/python src/plots/plot_curves.py
 Writes outputs/curves/validation_curves.png.
@@ -26,7 +27,7 @@ CURVES = [  # (label, run prefix, colour, line style)
     ("SegFormer, ImageNet", "abl_seg_base", ORANGE, "-"),
     ("SegFormer, no pretraining", "abl_seg_scratch", ORANGE, "--"),
 ]
-PANELS = [("val_loss", "(a) Validation loss"), ("val_glacier_iou", "(b) Validation glacier IoU")]
+PANELS = [("val_loss", "(a) Loss (thick: validation, thin: training)"), ("val_glacier_iou", "(b) Validation glacier IoU")]
 
 
 def histories(prefix):
@@ -51,6 +52,8 @@ def main():
                     label=label)
             if n > 1:
                 ax.fill_between(ep, v.min(0), v.max(0), color=color, alpha=0.15, lw=0)
+        tr = np.array([[e["train_loss"] for e in h] for h in hs])
+        axes[0].plot(np.arange(1, tr.shape[1] + 1), tr.mean(0), color=color, ls=ls, lw=0.7, alpha=0.5)
         last = np.mean([h[-1]["val_glacier_iou"] for h in hs])
         print(f"{label:32s} seeds={n} final val IoU {last:.3f}")
     for ax, (key, title) in zip(axes, PANELS):
